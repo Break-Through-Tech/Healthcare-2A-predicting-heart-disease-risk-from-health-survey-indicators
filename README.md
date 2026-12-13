@@ -13,7 +13,7 @@
 | Rachel Saini     | [@rachelsaini28](https://github.com/rachelsaini28) | TBD |
 | Eunjae Lee       | [@Eunjae-hash](https://github.com/Eunjae-hash) | TBD |
 | Jasraj Baweja    | [@jasrajbaweja](https://github.com/jasrajbaweja) | TBD |
-| Dora Liao        | [@dora-liao](https://github.com/dora-liao) | TBD | Notebook setup, training KNN model, tabulating test results
+| Dora Liao        | [@dora-liao](https://github.com/dora-liao) | TBD | Notebook setup, training KNN model, tabulating test results |
 | Chu Wen Mo       | [@jazmine366](https://github.com/jazmine366) | TBD |
 
 ---
