@@ -9,12 +9,12 @@
 
 | Name             | GitHub Handle   | Contribution                                                             |
 |------------------|-----------------|--------------------------------------------------------------------------|
-| Grace Williams   | [@GraceCWilliams](https://github.com/GraceCWilliams) | Data exploration, preprocessing, and model development |
-| Rachel Saini     | [@rachelsaini28](https://github.com/rachelsaini28) | TBD |
-| Eunjae Lee       | [@Eunjae-hash](https://github.com/Eunjae-hash) | TBD |
-| Jasraj Baweja    | [@jasrajbaweja](https://github.com/jasrajbaweja) | TBD |
+| Grace Williams   | [@GraceCWilliams](https://github.com/GraceCWilliams) | Data exploration, preprocessing, training Random Forest |
+| Rachel Saini     | [@rachelsaini28](https://github.com/rachelsaini28) | Identify missing values, training Logistic Regression model, tabulating test results |
+| Eunjae Lee       | [@Eunjae-hash](https://github.com/Eunjae-hash) | Generate correlation matrices, conduct feature engineering, tune XGBoost, SHAP analysis |
+| Jasraj Baweja    | [@jasrajbaweja](https://github.com/jasrajbaweja) | Conduct EDA, training XGBoost, subgroup fairness analysis |
 | Dora Liao        | [@dora-liao](https://github.com/dora-liao) | Notebook setup, training KNN model, tabulating test results |
-| Chu Wen Mo       | [@jazmine366](https://github.com/jazmine366) | TBD |
+| Chu Wen Mo       | [@jazmine366](https://github.com/jazmine366) | Conduct EDA, splitting data into different sets, subgroup fairness analysis |
 
 ---
 
@@ -22,7 +22,7 @@
 
 - Developed a supervised machine learning project using approximately 445,000 records from the CDC's 2022 Behavioral Risk Factor Surveillance System (BRFSS).
 - Investigated demographic, lifestyle, and self-reported health indicators to predict whether an individual reports a history of coronary heart disease or heart attack.
-- Explored classification approaches, including random forest and gradient boosting (XGBoost), to evaluate predictive performance.
+- Explored classification approaches, including logistic regression and gradient boosting (XGBoost), to evaluate predictive performance.
 - Addressed substantial class imbalance through data preprocessing and classification evaluation strategies focused on identifying the minority positive class.
 - Evaluated model performance using metrics including precision, recall, F1 score, ROC-AUC, and PR-AUC.
 - Considered model interpretability and fairness to assess the potential applications and limitations of machine learning in healthcare.
@@ -101,9 +101,14 @@ Through the Break Through Tech AI Program, we partnered with Accenture to develo
 
 Using data from the Centers for Disease Control and Prevention's (CDC) 2022 Behavioral Risk Factor Surveillance System (BRFSS), our project investigates how machine learning can identify patterns associated with historical heart disease diagnoses.
 
-We explore classification approaches, including random forest and gradient boosting (XGBoost), and evaluate model performance using metrics such as PR-AUC, F1 score, and ROC-AUC. Because the dataset contains substantial class imbalance, we also investigate strategies such as SMOTE to improve identification of the minority positive class.
+We explore classification approaches, including random forest and gradient boosting (XGBoost), and evaluate model performance using metrics such as PR-AUC, F1 score, and ROC-AUC. Because the dataset contains substantial class imbalance, we tune classification probability thresholds and prioritize precision-recall trade-offs alongside PR-AUC, F1 score, and ROC-AUC rather than relying only on default thresholds or accuracy.
 
 Our objective is to develop a reproducible proof of concept that demonstrates how machine learning can be applied to healthcare risk analysis while considering predictive performance, interpretability, and responsible AI.
+
+This work is important to Accenture’s healthcare AI work since it can help their healthcare clients:
+* Help identify patients with undocumented cardiovascular risk
+* Flag patients who may be at risk, and thereby help with preventive care and research
+* Allow health plans to take proactive steps to improve patients’ health more effectively
 
 This project is intended for educational and research purposes. It predicts associations with self-reported historical diagnoses and is not a clinical diagnostic tool or a predictor of future cardiovascular events.
 
@@ -146,7 +151,7 @@ Our project uses the **Personal Key Indicators of Heart Disease** dataset, deriv
 - **Feature representation:** Categorical and numerical variables require appropriate preprocessing before model development.
 - **Generalizability:** Findings from the 2022 survey may not necessarily generalize to other populations or survey years.
 
-**Potential visualizations included in the project:**
+**Visualizations included in the project:**
 
 - Target variable distribution.
 - Univariate distributions of demographic and health indicators.
@@ -177,13 +182,7 @@ Our project approaches heart disease history prediction as a supervised binary c
 
 **Addressing class imbalance:**
 
-We investigate approaches to improve the identification of the minority positive class, including:
-
-- Class weighting.
-- Random oversampling.
-- Synthetic Minority Over-sampling Technique (SMOTE).
-
-Resampling techniques are applied exclusively to training data to avoid data leakage and preserve the validity of model evaluation.
+We investigate approaches to improve identification of the minority positive class while preserving the true class distribution across stratified train, validation, and test splits. We do not use synthetic oversampling or resampling in order to prevent data leakage and preserve evaluation validity.
 
 **Training and evaluation setup:**
 
@@ -210,7 +209,7 @@ All results are on the same held-out test set (88,414 rows, 5.68% positive; 60/2
 
 | Model | Precision | Recall | F1 Score | ROC-AUC | PR-AUC | Threshold | Imbalance handling | Notebook |
 |---|---|---|---|---|---|---|---|---|
-| XGBoost | 0.4462 | 0.5313 | **0.4850** | **0.8904** | **0.4318** | 0.236 (max F1 on validation) | `scale_pos_weight` | `xgboost_model.ipynb` |
+| XGBoost | 0.2077 | 0.7869 | **0.3287** | **0.8906** | **0.4335** | 0.0553 | `tuned decision threshold` | `xgboost_model.ipynb` |
 | Logistic Regression | 0.2228 | **0.7672** | 0.3453 | 0.8885 | 0.4147 | 0.5 (default) | balanced class weights | `milestone1_eda_starter.ipynb` |
 | Random Forest | **0.5974** | 0.1008 | 0.1724 | 0.8727 | 0.3933 | 0.5 (default) | balanced class weights | `milestone1_eda_starter.ipynb` |
 | K-Nearest Neighbors | 0.4052 | 0.3939 | 0.3994 | 0.8570 | 0.3432 | 0.360 (max F1 on validation) | undersampling to 1:5 | `knn_model.ipynb` |
@@ -221,7 +220,7 @@ Notes for comparing:
 - LogReg --> Caught 76.7% of heart attacks
 - KNN --> Caught 34.9% of heart attacks
 - RF --> Caught 10% of heart attacks
-- XGBoost --> Caught 53.3% of heart attacks
+- XGBoost --> Caught 78.7% of heart attacks
 
 **Key findings:**
 
@@ -240,7 +239,7 @@ Model interpretability techniques, including SHAP (SHapley Additive exPlanations
 
 We also consider fairness by comparing performance across demographic subgroups, including age, sex, race/ethnicity, and income, to identify potential disparities.
 
-**Potential visualizations included in the project:**
+**Visualizations included in the project:**
 
 - Confusion matrices.
 - Precision-recall curves.
@@ -296,6 +295,6 @@ See the [LICENSE](LICENSE) file for additional information.
 
 We would like to thank **Break Through Tech** and **Accenture** for providing the opportunity to work on this healthcare-focused machine learning challenge through the AI Studio program.
 
-We are especially grateful to our Challenge Advisor, **Joseph Chiasson**, for his guidance, feedback, and support throughout the project. We also thank our AI Studio Coach and the broader Break Through Tech team for their continued mentorship and support.
+We are especially grateful to our Challenge Advisor, **Joseph Chiasson**, for his guidance, feedback, and support throughout the project. We also thank our AI Studio Coach, **Swagath Babu**, and the broader Break Through Tech team for their continued mentorship and support.
 
 Finally, we acknowledge the **Centers for Disease Control and Prevention (CDC)** for making the Behavioral Risk Factor Surveillance System (BRFSS) data publicly available, which made this project possible, and thank all team members for their collaboration and contributions.
